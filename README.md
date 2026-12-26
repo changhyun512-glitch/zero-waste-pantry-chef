@@ -118,8 +118,8 @@ plus 5,700 of tool definitions, under the 16,000 limit.
 |---|---|---|---|
 | `get_pantry_state` | read | `App.page.getState()` | today, version, pantry with days left, shopping list, last receipt, 28-ingredient catalog, 15-recipe index (no steps), page facts, rules |
 | `rank_meal_plans` | read | `App.page.rankPlans(args)` | `{servings?: 1\|2, maxMinutes?: 15–45, limit?: 1–3}`; changes nothing |
-| `add_pantry_items` | write | `App.page.addItems(items)` | steps of 0.25, 0.25–30 per line, max 30 per ingredient; all lines checked before any change; `version++` |
-| `set_pantry_quantities` | write | `App.page.setQuantities(items)` | exact amounts 0–30, 0 removes; all lines checked first; `version++` |
+| `add_pantry_items` | write | `App.page.addItems(items)` | steps of 0.25, 0.25 up to each ingredient's `maxQty` (30 units; flour 2,000 g); all lines checked before any change; `version++` |
+| `set_pantry_quantities` | write | `App.page.setQuantities(items)` | exact amounts 0 to `maxQty`, 0 removes; all lines checked first; `version++` |
 | `commit_meal_plan` | **irreversible** | `App.page.commitPlan(args)` | `{planId, servings, expectedVersion}`; re-checks version and pantry, deducts, adds shopping, issues `ZWP-YYYY-MM-DD-NNN`; `version++` |
 
 `site.js` owns the confirmation dialog (`DIALOGS.commit_meal_plan`, `reviewDetails` via
@@ -133,7 +133,7 @@ with a shopping list and savings estimate, and cooks a chosen plan after the bro
 confirmation. It **declines** to order groceries or delivery, take payment, quote live
 store prices or stock, guarantee allergy/nutrition/food safety, create accounts or sync
 devices, show another visitor's pantry, undo a cooked plan, or store more than 30 units of
-one ingredient. Prices and shelf lives are chef reference values (data version 2026-12-27),
+one ingredient (flour is measured in grams and is capped at 2,000 g). Prices and shelf lives are chef reference values (data version 2026-12-27),
 not live store data. Salt, pepper and water are assumed on hand.
 
 ## Privacy

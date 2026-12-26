@@ -43,7 +43,7 @@ export class App {
     { id: "garlic", name: "Garlic", unit: "clove", step: 1, packLabel: "1 bulb (about 10 cloves)", unitPriceKrw: 80, shelfDays: 30 },
     { id: "butter", name: "Butter", unit: "tbsp", step: 1, packLabel: "200 g block (about 14 tbsp)", unitPriceKrw: 150, shelfDays: 30 },
     { id: "cucumber", name: "Cucumber", unit: "ea", step: 1, packLabel: "1 each", unitPriceKrw: 700, shelfDays: 7 },
-    { id: "flour", name: "Flour", unit: "g", step: 50, packLabel: "1 kg bag", unitPriceKrw: 3, shelfDays: 180 },
+    { id: "flour", name: "Flour", unit: "g", step: 50, maxQty: 2000, packLabel: "1 kg bag", unitPriceKrw: 3, shelfDays: 180 },
     { id: "beansprouts", name: "Bean sprouts", unit: "pack", step: 1, packLabel: "200 g pack", unitPriceKrw: 800, shelfDays: 3 },
     { id: "spam", name: "Spam", unit: "slice", step: 1, packLabel: "340 g can (about 8 slices)", unitPriceKrw: 600, shelfDays: 365 },
     { id: "seaweed", name: "Seaweed (gim)", unit: "sheet", step: 1, packLabel: "10-sheet pack", unitPriceKrw: 300, shelfDays: 180 },
@@ -294,6 +294,7 @@ export class App {
     days: 3,
     expiringDays: 2,
     maxQty: 30,
+    maxQtyNote: "30 units per pantry line; flour is measured in grams and allows up to 2000 g",
     minAddQty: 0.25,
     qtyStep: 0.25,
     maxLines: 30,
@@ -447,6 +448,11 @@ export class App {
     return null;
   }
 
+  /** The most one pantry line of this ingredient may hold (30 units; flour 2000 g). */
+  static maxQtyOf(item) {
+    return typeof item.maxQty === "number" ? item.maxQty : App.RULES.maxQty;
+  }
+
   /** Find a recipe by id, or null. */
   static findRecipe(id) {
     for (const recipe of App.RECIPES) {
@@ -566,6 +572,7 @@ export class App {
       unitPriceKrw: item.unitPriceKrw,
       shelfDays: item.shelfDays,
       addStep: item.step,
+      maxQty: App.maxQtyOf(item),
     }));
   }
 
@@ -605,6 +612,7 @@ export class App {
       days: App.RULES.days,
       expiringDays: App.RULES.expiringDays,
       maxPantryQtyPerLine: App.RULES.maxQty,
+      maxQtyNote: App.RULES.maxQtyNote,
       quantityStep: App.RULES.qtyStep,
       timeFit: { ...App.RULES.timeFit },
       expiringFirstWeight: { ...App.RULES.expiringFirstWeight },
@@ -665,10 +673,12 @@ export class App {
       if (!App.isStep(line.qty)) {
         return App.refusal("Quantities must be steps of 0.25, such as 0.5, 1 or 2.", "qty");
       }
-      if (line.qty < minQty || line.qty > App.RULES.maxQty) {
+      const item = App.findIngredient(line.id);
+      const cap = App.maxQtyOf(item);
+      if (line.qty < minQty || line.qty > cap) {
         return minQty > 0
-          ? App.refusal(`Add at least ${minQty} and at most ${App.RULES.maxQty} units of an ingredient.`, "qty")
-          : App.refusal(`Set each quantity from 0 to ${App.RULES.maxQty} units; 0 removes it.`, "qty");
+          ? App.refusal(`Add at least ${minQty} and at most ${cap} ${item.unit} of ${item.name}.`, "qty")
+          : App.refusal(`Set ${item.name} from 0 to ${cap} ${item.unit}; 0 removes it.`, "qty");
       }
     }
     return null;
@@ -718,7 +728,10 @@ export class App {
     }
     if (Array.isArray(saved.pantry)) {
       for (const entry of saved.pantry) {
-        if (App.findIngredient(entry.id) && App.isStep(entry.qty) && entry.qty > 0 && entry.qty <= App.RULES.maxQty) {
+        // Cooking leaves fractional leftovers such as 0.1 head of cabbage, so any
+        // positive amount up to the line cap is loaded, not only steps of 0.25.
+        const item = App.findIngredient(entry.id);
+        if (item && Number.isFinite(entry.qty) && entry.qty > 0 && entry.qty <= App.maxQtyOf(item)) {
           const addedOn = /^\d{4}-\d{2}-\d{2}$/.test(entry.addedOn) ? entry.addedOn : App.today().date;
           this.pantry.set(entry.id, { qty: App.round2(entry.qty), addedOn: addedOn });
         }
@@ -726,7 +739,7 @@ export class App {
     }
     if (Array.isArray(saved.shopping)) {
       for (const entry of saved.shopping) {
-        if (App.findIngredient(entry.id) && App.isStep(entry.qty) && entry.qty > 0) {
+        if (App.findIngredient(entry.id) && Number.isFinite(entry.qty) && entry.qty > 0) {
           this.shopping.push({ id: entry.id, qty: App.round2(entry.qty) });
         }
       }
@@ -1009,9 +1022,9 @@ export class App {
     for (const line of items) {
       const existing = this.pantry.get(line.id);
       const after = App.round2((existing ? existing.qty : 0) + line.qty);
-      if (after > App.RULES.maxQty) {
-        const item = App.findIngredient(line.id);
-        return App.refusal(`A pantry line holds at most ${App.RULES.maxQty} units. ${item.name} would have ${after} ${item.unit}.`, "qty");
+      const item = App.findIngredient(line.id);
+      if (after > App.maxQtyOf(item)) {
+        return App.refusal(`A pantry line holds at most ${App.maxQtyOf(item)} ${item.unit} of ${item.name}. It would have ${after} ${item.unit}.`, "qty");
       }
     }
     const todayDate = App.today().date;
@@ -1076,7 +1089,8 @@ export class App {
   /** Change one ingredient by a step (the − and + buttons). 0 removes it. */
   changeQuantity(id, change) {
     const current = this.pantry.has(id) ? this.pantry.get(id).qty : 0;
-    const next = Math.min(App.RULES.maxQty, Math.max(0, App.round2(current + change)));
+    const item = App.findIngredient(id);
+    const next = Math.min(item ? App.maxQtyOf(item) : App.RULES.maxQty, Math.max(0, App.round2(current + change)));
     return this.setQuantities([{ id: id, qty: next }]);
   }
 

@@ -104,7 +104,7 @@ class SiteActions {
   static addPantryItemsAction() {
     return {
       name: "add_pantry_items",
-      description: "Call it only when the visitor asks to add ingredients to their pantry. Adds each ingredient's quantity (steps of 0.25, from 0.25 up to 30 units per line; a line holds at most 30 units) to the visible pantry, keeping what is there; a new line starts today. Uses ids from website_get_pantry_state. Checks every line before changing any. Returns ok true with the new version and pantry, or ok false with a reason. Undoable on the page; does not cook or order anything.",
+      description: "Call it only when the visitor asks to add ingredients to their pantry. Adds each ingredient's quantity (steps of 0.25, from 0.25 up to that ingredient's maxQty: 30 units per line for most, 2000 g for flour) to the visible pantry, keeping what is there; a new line starts today. Uses ids from website_get_pantry_state. Checks every line before changing any. Returns ok true with the new version and pantry, or ok false with a reason. Undoable on the page; does not cook or order anything.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -129,8 +129,8 @@ class SiteActions {
                 qty: {
                   type: "number",
                   minimum: 0.25,
-                  maximum: 30,
-                  description: "How many of the ingredient's unit to add, in steps of 0.25 (for example 0.5 for half a cabbage, 2 for two eggs).",
+                  maximum: 2000,
+                  description: "How many of the ingredient's unit to add, in steps of 0.25 (for example 0.5 for half a cabbage, 2 for two eggs; flour is in grams, up to 2000). A line holds at most its catalog maxQty (30 units, or 2000 g for flour).",
                 },
               },
             },
@@ -154,7 +154,7 @@ class SiteActions {
   static setPantryQuantitiesAction() {
     return {
       name: "set_pantry_quantities",
-      description: "Call it only when the visitor asks to change or remove ingredients in their pantry. Sets the exact quantity of each listed ingredient (steps of 0.25, from 0 to 30; 0 removes it); unlisted ingredients stay. Uses ids from website_get_pantry_state. Checks every line before changing any. Returns ok true with the new version and pantry, or ok false with a reason.",
+      description: "Call it only when the visitor asks to change or remove ingredients in their pantry. Sets the exact quantity of each listed ingredient (steps of 0.25, from 0 up to its catalog maxQty; 0 removes it); unlisted ingredients stay. Uses ids from website_get_pantry_state. Checks every line before changing any. Returns ok true with the new version and pantry, or ok false with a reason.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -179,8 +179,8 @@ class SiteActions {
                 qty: {
                   type: "number",
                   minimum: 0,
-                  maximum: 30,
-                  description: "The exact new quantity in the ingredient's unit, in steps of 0.25; 0 removes the ingredient.",
+                  maximum: 2000,
+                  description: "The exact new quantity in the ingredient's unit, in steps of 0.25, from 0 to its catalog maxQty (30 units, or 2000 g for flour); 0 removes the ingredient.",
                 },
               },
             },

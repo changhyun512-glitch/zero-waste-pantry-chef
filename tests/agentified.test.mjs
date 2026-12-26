@@ -416,7 +416,7 @@ class AgentifiedSiteTest {
     assert.equal(over.status, "succeeded");
     assert.equal(over.result.ok, false);
     assert.equal(over.result.field, "qty");
-    assert.match(over.result.reason, /at most 30 units/);
+    assert.match(over.result.reason, /at most 30 ea of Egg/);
     // A quantity that is not a step of 0.25 is refused.
     const step = await dispatchToolCall(ctx, addEntry, { items: [{ id: "cabbage", qty: 0.3 }] }, null, []);
     assert.equal(step.result.ok, false);
@@ -458,12 +458,19 @@ class AgentifiedSiteTest {
     assert.equal(pantry.length, 1);
     assert.equal(pantry[0].id, "egg");
     assert.equal(pantry[0].qty, 2);
-    // The boundary values 0 and 30 are accepted.
+    // The boundary values 0 and 30 are accepted for a unit-counted ingredient.
     result = await AgentifiedSiteTest.run(registry, SET_ACTION, { items: [{ id: "flour", qty: 30 }] });
     assert.equal(result.result.ok, true);
     result = await AgentifiedSiteTest.run(registry, SET_ACTION, { items: [{ id: "flour", qty: 0 }] });
     assert.equal(result.result.ok, true);
     assert.equal(result.result.pantry.find((line) => line.id === "flour"), undefined);
+    // Flour is measured in grams: its line holds up to 2000 g, and 2001 g is refused.
+    assert.equal(App.page.setQuantities([{ id: "flour", qty: 2000 }]).ok, true);
+    assert.equal(App.page.setQuantities([{ id: "flour", qty: 2001 }]).ok, false);
+    assert.equal(App.page.setQuantities([{ id: "flour", qty: 0 }]).ok, true);
+    result = await AgentifiedSiteTest.run(registry, SET_ACTION, { items: [{ id: "egg", qty: 0 }] });
+    assert.equal(result.result.ok, true);
+    assert.deepEqual(result.result.pantry, []);
   }
 
   // ---------------------------------------------------------------------------

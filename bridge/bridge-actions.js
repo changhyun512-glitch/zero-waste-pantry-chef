@@ -104,7 +104,9 @@ class BridgeActions {
     const lines = [];
     for (const entry of saved.pantry) {
       const item = App.findIngredient(entry.id);
-      if (!item || !App.isStep(entry.qty) || entry.qty <= 0) {
+      // Cooking leaves fractional leftovers such as 0.1 head of cabbage, so any
+      // positive amount up to the line cap counts.
+      if (!item || !Number.isFinite(entry.qty) || entry.qty <= 0 || entry.qty > App.maxQtyOf(item)) {
         continue;
       }
       const addedOn = /^\d{4}-\d{2}-\d{2}$/.test(entry.addedOn) ? entry.addedOn : todayDate;
