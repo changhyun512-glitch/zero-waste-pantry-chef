@@ -166,7 +166,9 @@ The network URL is the folder that holds `agent-manifest.json`, then the network
 
 Static hosting only (GitHub Pages). GitHub Pages sends `Access-Control-Allow-Origin: *`
 on every file, which covers `agent-manifest.json`, `pantry_chef.network.json`, `links.json`,
-`agent-mcp.json` and the two `.well-known` files. Do not add `X-Frame-Options` or
+`agent-mcp.json` and the two `.well-known` files. The repository ships an empty `.nojekyll`
+file at its root: without it GitHub Pages runs Jekyll, which drops dot-directories and
+made `.well-known/nsdeploy*.json` answer 404. Do not add `X-Frame-Options` or
 `frame-ancestors` for `bridge/`: callers load `bridge/action-bridge.html` in a hidden
 frame. GitHub Pages cannot add response headers, so a `Content-Security-Policy` header is
 not available on GitHub Pages; the site loads no third-party scripts, has no coded tools,
@@ -224,7 +226,8 @@ references are relative, so the subpath works. Keep the site up until at least
 - `agent-manifest.json`, `links.json` — public bundle files.
 - `runtime/` — the browser runtime, copied unchanged from the skill, with `LICENSE.txt` (Apache-2.0).
 - `tests/` — Node tests: DOM stand-ins, a scripted model, and `agentified.test.mjs`.
-- `favicon.svg`, `assets/` — site icon and Devpost cover/screenshots.
+- `favicon.svg`, `assets/` — site icon, `assets/og-cover.png` (1200×630 cover) and `assets/screenshots/` (live-site screenshots: 01 pantry, 02 plans, 03 inline confirm, 04 assistant confirmation dialog, 05 receipt, 06 receipt + Plan JSON).
+- `.nojekyll` — lets GitHub Pages serve every static file, `.well-known/` included.
 - `LICENSE` — MIT for this site's own code (the runtime keeps Apache-2.0).
 
 ## Data model notes
