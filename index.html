@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Zero-Waste Pantry Chef: tell it what is in your kitchen and get a chef-designed 3-day zero-waste dinner plan, the missing-groceries list, and the money you did not spend on delivery. Works without a key; add your own AI key to chat with the chef.">
+    <meta name="color-scheme" content="light">
+    <title>Zero-Waste Pantry Chef · Use what you have</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top">Zero-Waste <span>Pantry Chef</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#pantry">My pantry</a>
+        <a href="#plans">Today's plans</a>
+        <a href="#receipt">Receipt</a>
+        <a href="#assistant">Ask the chef</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="intro" aria-labelledby="welcome">
+        <p class="eyebrow">A cook's rotation, for your own kitchen</p>
+        <h1 id="welcome">Half a cabbage?<br>That's three dinners.</h1>
+        <p class="lede">Type what's in your kitchen. Get a chef-designed 3-day zero-waste dinner plan, the missing-groceries list, and the money you didn't spend on delivery.</p>
+        <p class="no-key-note"><strong>The page works without a key.</strong> Add your own model key under <em>Ask the chef → ⚙ AI model settings</em> only if you want to chat.</p>
+      </section>
+
+      <div class="workbench">
+        <section id="pantry" class="panel pantry" aria-labelledby="pantry-heading">
+          <div class="panel-head">
+            <h2 id="pantry-heading">1) My pantry</h2>
+            <span id="version-label" class="version">Pantry version 0</span>
+          </div>
+          <p class="panel-note">Tap an ingredient chip to add one step (cabbage adds half a head; flour adds 50 g). Use − and + to adjust. Quantities are kept in this browser only.</p>
+          <div class="pantry-actions">
+            <button id="sample-pantry" type="button">Try a sample pantry</button>
+            <button id="reset-pantry" type="button" class="ghost">Reset</button>
+          </div>
+          <h3 class="sub">In your pantry</h3>
+          <p id="empty-pantry" class="empty">Your pantry is empty. Tap an ingredient below, or try the sample pantry.</p>
+          <ul id="pantry-list" class="pantry-list"></ul>
+          <p id="pantry-status" class="status" role="status"></p>
+          <h3 class="sub">Add an ingredient</h3>
+          <div id="pantry-grid" class="chips"></div>
+          <noscript><p>Please enable JavaScript to use the pantry and the 3-day planner.</p></noscript>
+        </section>
+
+        <!-- Assistant mount (from the agentify-website template). Keep the ids. -->
+        <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+          <h2 id="assistant-heading">2) Ask the chef</h2>
+          <p>The assistant can read your pantry and expiry dates, add or change ingredients, rank three-day plans, and cook a plan with you — the browser asks you first. It is optional: everything below works with the page buttons and no key.</p>
+          <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </section>
+      </div>
+
+      <section id="plans" class="panel plans" aria-labelledby="plans-heading">
+        <div class="panel-head">
+          <h2 id="plans-heading">3) Today's plans</h2>
+        </div>
+        <p class="panel-note">Same engine as the assistant, no key needed. Every plan is three different dinners, ranked by how much of your pantry they use up, whether they start with what expires first, what you still need to buy, and how long each takes.</p>
+        <div class="plan-controls">
+          <label for="servings">Servings
+            <select id="servings" name="servings">
+              <option value="1">1 serving</option>
+              <option value="2">2 servings</option>
+            </select>
+          </label>
+          <label for="max-minutes">Each recipe at most
+            <select id="max-minutes" name="maxMinutes">
+              <option value="">Any time</option>
+              <option value="15">15 minutes</option>
+              <option value="20">20 minutes</option>
+              <option value="25">25 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="45">45 minutes</option>
+            </select>
+          </label>
+          <button id="rank-plans" type="button" class="primary">Rank plans</button>
+        </div>
+        <p id="plan-status" class="status" role="status"></p>
+        <div id="candidate-list" class="candidates"></div>
+
+        <div id="cook-confirm" class="cook-confirm" hidden>
+          <h3>Cook this 3-day plan?</h3>
+          <p>This deducts these ingredients from your pantry, adds the missing items to your shopping list, and can't be undone.</p>
+          <div id="cook-confirm-details"></div>
+          <div class="confirm-buttons">
+            <button id="cook-confirm-yes" type="button" class="primary">Cook it &amp; deduct</button>
+            <button id="cook-confirm-no" type="button" class="ghost">Not yet</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="lower">
+        <section id="receipt" class="panel receipt" aria-labelledby="receipt-heading" tabindex="-1" hidden>
+          <div class="panel-head">
+            <h2 id="receipt-heading">4) Receipt</h2>
+            <strong id="receipt-id" class="receipt-id"></strong>
+          </div>
+          <div id="receipt-body">Issued</div>
+          <div class="json-head">
+            <h3 class="sub">Plan JSON</h3>
+            <button id="copy-json" type="button">Copy Plan JSON</button>
+          </div>
+          <pre id="plan-json" class="plan-json" tabindex="0"></pre>
+          <p id="copy-status" class="status" role="status"></p>
+        </section>
+
+        <section id="shopping" class="panel shopping" aria-labelledby="shopping-heading">
+          <div class="panel-head">
+            <h2 id="shopping-heading">Shopping list</h2>
+            <button id="clear-shopping" type="button" class="ghost" disabled>Clear list</button>
+          </div>
+          <p class="panel-note">Missing items from plans you cook are added here, once each. Reference costs only — nothing is ordered or bought.</p>
+          <p id="empty-shopping" class="empty">Nothing to buy yet. Cook a plan and its missing items land here.</p>
+          <ul id="shopping-list" class="shopping-list"></ul>
+        </section>
+      </div>
+
+      <section id="about" class="about" aria-labelledby="about-heading">
+        <h2 id="about-heading">About this kitchen</h2>
+        <div class="facts">
+          <p id="fact-data"><strong>Chef reference values.</strong> Ingredient prices and shelf lives were set by a cook for planning (data version 2026-12-27). They are not live store prices, store packs, or official food-safety dates.</p>
+          <p id="fact-limits"><strong>Limits.</strong> This kitchen does not check allergies, nutrition or food safety. Use your judgement; when in doubt, throw it out.</p>
+          <p id="fact-assumptions"><strong>Assumed on hand.</strong> Salt, pepper and water are assumed in every kitchen and are not counted in your pantry or costs.</p>
+          <p id="fact-formula"><strong>How the money is worked out.</strong> Estimated savings = KRW 12,000 per delivery dinner per serving × 3 days − estimated cost of the missing items. Missing cost = missing amount × chef reference unit price, rounded to the nearest won; a store may only sell whole packs. Score = 0.45 × share of pantry used + 0.25 × expiring-first + 0.15 × missing-cost fit + 0.15 × time fit.</p>
+          <p id="fact-privacy"><strong>Privacy.</strong> Your pantry and shopping list are saved only in this browser (localStorage); there is no account and no server. When you use the assistant, your messages and the page data it reads are sent to the LLM provider you choose; your model key stays in this browser.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Zero-Waste Pantry Chef · an open agentic website for the Open Agentic Web (MVP Profile 0.3) · <a href="agent-manifest.json">agent-manifest.json</a> · <a href="pantry_chef.network.json">pantry_chef.network.json</a> · MIT licence for this site's own code.</p>
+    </footer>
+  </body>
+</html>

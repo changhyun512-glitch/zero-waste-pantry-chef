@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "pantry_chef",
+      "front_man": "pantry_chef_assistant",
+      "aliases": [
+        "pantry_chef",
+        "pantry_chef_assistant"
+      ],
+      "url": "pantry_chef"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

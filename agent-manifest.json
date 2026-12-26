@@ -1,0 +1,81 @@
+{
+  "brand": "Zero-Waste Pantry Chef",
+  "networks": [
+    {
+      "name": "pantry_chef",
+      "front_man": "pantry_chef_assistant",
+      "hocon": "./pantry_chef.network.json",
+      "description": "Turns what is in your pantry into a chef-designed 3-day zero-waste dinner plan, a shopping list, and a savings estimate. The page works without a key; add your own model key to chat with the chef.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Add half a cabbage, 4 eggs, 1 tofu, 2 green onions and 1 bowl of rice to my pantry.",
+        "What is expiring first in my pantry, and what can I cook with it?",
+        "Plan three zero-waste dinners for one person, under 30 minutes each, and tell me what I still need to buy.",
+        "Add 1 tofu and 2 eggs, then plan three dinners that use up the tofu.",
+        "Add half a cabbage, 4 eggs, 1 tofu, 2 green onions and rice, pick a 3-day plan, and cook it.",
+        "Can you order the missing groceries for delivery and pay with my card?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pantry_chef",
+    "front_man": "pantry_chef_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f5c3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pantry_chef",
+        "front_man": "pantry_chef_assistant",
+        "aliases": [
+          "pantry_chef",
+          "pantry_chef_assistant"
+        ],
+        "url": "pantry_chef"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_pantry_state",
+      "rank_meal_plans",
+      "add_pantry_items",
+      "set_pantry_quantities",
+      "commit_meal_plan"
+    ]
+  }
+}
