@@ -14,6 +14,16 @@ browser runtime anyone can run.
 - **Network URL:** `https://changhyun512-glitch.github.io/zero-waste-pantry-chef/pantry_chef`
 - **Public files:** `agent-manifest.json`, `pantry_chef.network.json`, `links.json`, `agent-mcp.json`, `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json`
 
+## Verified Debut — 첫선 AI 등단전
+
+[![첫선 Verified Debut](https://cheotseon.com/expo/verified/entry-my4t8hm0-oh5nt.svg)](https://cheotseon.com/expo/cert/CS-R1-E1204)
+
+The same chef's companion one-page planner, **「냉파 3일 회전식 — 주방장의 냉장고 처방」**
+(3-Day Fridge Rotation — the same three pantry rotation rules in a browser tool),
+received the official **첫선 Verified Debut** — Certificate of Entry **CS-R1-E1204**
+(2026-12-27). [Verify the certificate](https://cheotseon.com/expo/cert/CS-R1-E1204) ·
+[booth](https://cheotseon.com/expo/booth/entry-my4t8hm0-oh5nt)
+
 ## What it does
 
 1. **My pantry** — add any of 28 common home ingredients (cabbage, eggs, tofu, green onion,
